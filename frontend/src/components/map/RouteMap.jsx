@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup } from 'react-leaflet';
 import MapAutoFitBounds from './MapAutoFitBounds';
 import CheckpointMarker from './CheckpointMarker';
+import RiskHeatmapLayer from './RiskHeatmapLayer';
+import SegmentedRiskPolyline from './SegmentedRiskPolyline';
 import { createOriginIcon, createDestinationIcon } from './mapIcons';
-import { Layers, Navigation, Clock, ShieldAlert } from 'lucide-react';
+import {
+  Layers,
+  Navigation,
+  Clock,
+  ShieldAlert,
+  Flame,
+  Wind,
+  CloudRain,
+  Snowflake,
+  Eye
+} from 'lucide-react';
 
 const ROUTE_PALETTES = [
   { stroke: '#2563EB', name: 'Route 1' },  // Clean Royal Blue
@@ -12,9 +24,14 @@ const ROUTE_PALETTES = [
 ];
 
 export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadWeightLbs }) {
+  const [showHeatmap, setShowHeatmap] = useState(true);
+  const [showSegmentedRisk, setShowSegmentedRisk] = useState(true);
+  const [showMarkers, setShowMarkers] = useState(true);
+  const [heatmapMetric, setHeatmapMetric] = useState('overall'); // 'overall', 'wind', 'rain', 'snow'
+
   if (!routes || routes.length === 0) {
     return (
-      <div className="h-[460px] bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 text-xs">
+      <div className="h-[480px] bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 text-xs">
         No routes available to map.
       </div>
     );
@@ -27,8 +44,8 @@ export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadW
 
   return (
     <div className="relative rounded-lg overflow-hidden border border-slate-200 shadow-xs bg-white">
-      {/* Top Floating Map Info Overlay */}
-      <div className="absolute top-3 left-3 z-[1000] bg-white/95 backdrop-blur-xs border border-slate-200 shadow-sm rounded-md p-2.5 max-w-xs text-xs">
+      {/* Top Left: Active Corridor Quick Stats */}
+      <div className="absolute top-3 left-3 z-[1000] bg-white/95 backdrop-blur-xs border border-slate-200 shadow-sm rounded-md p-2.5 max-w-xs text-xs pointer-events-auto">
         <div className="flex items-center space-x-2">
           <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
           <span className="font-bold text-slate-900">{selectedRoute.name}</span>
@@ -52,10 +69,68 @@ export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadW
         </div>
       </div>
 
-      {/* Floating Risk Legend */}
-      <div className="absolute bottom-4 right-4 z-[1000] bg-white/95 backdrop-blur-xs border border-slate-200 shadow-sm rounded-md px-3 py-2 text-[11px] text-slate-700">
+      {/* Top Right: Real Weather Heatmap & Visualization Layer Controls */}
+      <div className="absolute top-3 right-3 z-[1000] bg-white/95 backdrop-blur-xs border border-slate-200 shadow-sm rounded-md p-2 text-xs pointer-events-auto space-y-2">
+        <div className="flex items-center space-x-1.5 pb-1.5 border-b border-slate-100">
+          <Layers className="w-3.5 h-3.5 text-blue-600" />
+          <span className="font-bold text-[11px] text-slate-800 uppercase tracking-wider">
+            Layer Controls
+          </span>
+        </div>
+
+        {/* Heatmap Toggle & Metric Selector */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between space-x-3">
+            <label className="text-[11px] font-semibold text-slate-600 flex items-center space-x-1 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showHeatmap}
+                onChange={(e) => setShowHeatmap(e.target.checked)}
+                className="rounded text-blue-600 focus:ring-0 mr-1"
+              />
+              <span>Corridor Heatmap</span>
+            </label>
+
+            <label className="text-[11px] font-semibold text-slate-600 flex items-center space-x-1 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showSegmentedRisk}
+                onChange={(e) => setShowSegmentedRisk(e.target.checked)}
+                className="rounded text-blue-600 focus:ring-0 mr-1"
+              />
+              <span>Risk Segments</span>
+            </label>
+          </div>
+
+          {showHeatmap && (
+            <div className="pt-1.5 flex items-center space-x-1">
+              {[
+                { id: 'overall', label: 'Risk' },
+                { id: 'wind', label: 'Wind' },
+                { id: 'rain', label: 'Rain' },
+                { id: 'snow', label: 'Snow' },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setHeatmapMetric(m.id)}
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded transition ${
+                    heatmapMetric === m.id
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Right: Risk Color Scale Legend */}
+      <div className="absolute bottom-4 right-4 z-[1000] bg-white/95 backdrop-blur-xs border border-slate-200 shadow-sm rounded-md px-3 py-2 text-[11px] text-slate-700 pointer-events-auto">
         <span className="font-bold text-[10px] text-slate-400 uppercase tracking-wider block mb-1">
-          Checkpoint Risk Level
+          Corridor Risk Scale
         </span>
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-1">
@@ -81,12 +156,12 @@ export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadW
         </div>
       </div>
 
-      {/* React Leaflet Map Container */}
+      {/* Leaflet Map */}
       <MapContainer
         center={originCoord || [39.8283, -98.5795]}
         zoom={6}
         scrollWheelZoom={true}
-        className="h-[480px] w-full z-0"
+        className="h-[500px] w-full z-0"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
@@ -95,20 +170,28 @@ export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadW
 
         <MapAutoFitBounds routes={routes} selectedRoute={selectedRoute} />
 
-        {/* 1. Render All Alternative Route Polylines */}
+        {/* 1. Real Weather Corridor Heatmap Layer */}
+        {showHeatmap && (
+          <RiskHeatmapLayer
+            checkpoints={checkpoints}
+            metric={heatmapMetric}
+          />
+        )}
+
+        {/* 2. Unselected Alternative Routes (subtle background dashed lines) */}
         {routes.map((route, idx) => {
-          const isSelected = route.route_id === selectedRouteId;
+          if (route.route_id === selectedRouteId) return null; // Handled below
           const palette = ROUTE_PALETTES[idx % ROUTE_PALETTES.length];
 
           return (
             <Polyline
-              key={route.route_id}
+              key={`unselected-${route.route_id}`}
               positions={route.coordinates}
               pathOptions={{
-                color: isSelected ? palette.stroke : '#94A3B8',
-                weight: isSelected ? 6 : 4,
-                opacity: isSelected ? 0.95 : 0.45,
-                dashArray: isSelected ? undefined : '5, 8',
+                color: palette.stroke,
+                weight: 4,
+                opacity: 0.45,
+                dashArray: '5, 8',
               }}
               eventHandlers={{
                 click: () => onSelectRoute(route.route_id),
@@ -130,12 +213,30 @@ export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadW
           );
         })}
 
-        {/* 2. Origin & Destination Markers */}
+        {/* 3. Selected Route Polyline (Segmented by Risk or Solid) */}
+        {showSegmentedRisk ? (
+          <SegmentedRiskPolyline
+            coordinates={selectedRoute.coordinates}
+            checkpoints={checkpoints}
+            fallbackColor="#2563EB"
+          />
+        ) : (
+          <Polyline
+            positions={selectedRoute.coordinates}
+            pathOptions={{
+              color: '#2563EB',
+              weight: 6,
+              opacity: 0.95,
+            }}
+          />
+        )}
+
+        {/* 4. Origin & Destination Markers */}
         {originCoord && (
           <Marker position={originCoord} icon={createOriginIcon()}>
             <Popup>
               <div className="text-xs">
-                <strong>Origin:</strong> {selectedRoute.name} Departure
+                <strong>Origin:</strong> {selectedRoute.name} Departure Point
               </div>
             </Popup>
           </Marker>
@@ -145,20 +246,21 @@ export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadW
           <Marker position={destCoord} icon={createDestinationIcon()}>
             <Popup>
               <div className="text-xs">
-                <strong>Destination:</strong> {selectedRoute.name} Arrival
+                <strong>Destination:</strong> {selectedRoute.name} Final Arrival
               </div>
             </Popup>
           </Marker>
         )}
 
-        {/* 3. Render Sampled Weather Checkpoints for Selected Route */}
-        {checkpoints.map((cp) => (
-          <CheckpointMarker
-            key={cp.checkpoint_id}
-            checkpoint={cp}
-            loadWeightLbs={loadWeightLbs}
-          />
-        ))}
+        {/* 5. Checkpoint Markers */}
+        {showMarkers &&
+          checkpoints.map((cp) => (
+            <CheckpointMarker
+              key={cp.checkpoint_id}
+              checkpoint={cp}
+              loadWeightLbs={loadWeightLbs}
+            />
+          ))}
       </MapContainer>
     </div>
   );
