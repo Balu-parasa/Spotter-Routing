@@ -228,3 +228,4 @@ def evaluate_checkpoints_risk(checkpoints: List[Dict], load_weight_lbs: float) -
         cp['is_no_travel'] = risk_evaluation['is_no_travel']
         cp['risk_color'] = risk_evaluation['color']
     return checkpoints
+

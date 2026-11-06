@@ -134,3 +134,4 @@ class LoadWeightRuleTests(TestCase):
         self.assertFalse(updated[0]['is_no_travel'])
         self.assertEqual(updated[1]['risk_level'], RISK_NO_TRAVEL)
         self.assertTrue(updated[1]['is_no_travel'])
+
