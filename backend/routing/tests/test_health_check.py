@@ -18,3 +18,4 @@ class HealthCheckEndpointTests(TestCase):
         self.assertIn("services", data)
         self.assertEqual(data["services"]["database"], "connected")
         self.assertIn("openrouteservice_configured", data["services"])
+

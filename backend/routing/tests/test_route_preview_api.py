@@ -64,3 +64,4 @@ class RoutePreviewAPITests(TestCase):
         self.assertEqual(data["returned_alternatives"], 1)
         self.assertEqual(len(data["routes"]), 1)
         self.assertEqual(data["routes"][0]["distance_miles"], 93.21)
+

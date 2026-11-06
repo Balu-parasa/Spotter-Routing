@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from .services.routing_service import generate_routes, RoutingServiceError
+from .services.geocoding_service import autocomplete_location, GeocodingServiceError
 
 
 class HealthCheckView(APIView):
@@ -33,6 +34,26 @@ class HealthCheckView(APIView):
             }
         }
         return Response(health_data, status=status.HTTP_200_OK)
+
+
+class GeocodeAutocompleteView(APIView):
+    """
+    Location autocomplete and geocoding endpoint.
+    Accepts `?text=Chicago` and returns up to 5 location candidates with coordinates.
+    """
+    def get(self, request):
+        query = request.query_params.get('text', '').strip()
+        if len(query) < 2:
+            return Response([], status=status.HTTP_200_OK)
+
+        try:
+            results = autocomplete_location(query, limit=5)
+            return Response(results, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response(
+                {"error": f"Geocoding failed: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class RoutePreviewView(APIView):
