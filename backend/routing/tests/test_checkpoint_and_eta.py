@@ -118,3 +118,4 @@ class ETAServiceTests(TestCase):
         self.assertFalse(timezone.is_naive(aware_dt))
         self.assertEqual(aware_dt.hour, 14)
         self.assertEqual(aware_dt.minute, 30)
+

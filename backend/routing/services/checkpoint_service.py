@@ -141,3 +141,4 @@ def generate_checkpoints(coordinates: List[List[float]], interval_miles: int = 2
         })
 
     return checkpoints
+
