@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import RouteMap from '../components/map/RouteMap';
+import ForecastSlider from '../components/analysis/ForecastSlider';
 import { useTrip } from '../context/TripContext';
+import { getDynamicCheckpointsForHour } from '../utils/dynamicRiskCalculator';
 import {
   Route,
   Navigation,
@@ -18,7 +20,30 @@ import {
 
 export default function RouteAnalysisPage() {
   const navigate = useNavigate();
-  const { analysisResult, selectedRoute, selectedRouteId, setSelectedRouteId } = useTrip();
+  const {
+    analysisResult,
+    selectedRoute,
+    selectedRouteId,
+    setSelectedRouteId,
+    selectedHourOffset
+  } = useTrip();
+
+  // Compute dynamic checkpoints for the selected route at current forecast slider hour
+  const dynamicRoutes = useMemo(() => {
+    if (!analysisResult?.routes) return [];
+    return analysisResult.routes.map((r) => {
+      const dynCheckpoints = getDynamicCheckpointsForHour(
+        r.checkpoints,
+        analysisResult.corridor_forecast_matrix,
+        selectedHourOffset,
+        analysisResult.trip_inputs.load_weight_lbs
+      );
+      return {
+        ...r,
+        checkpoints: dynCheckpoints,
+      };
+    });
+  }, [analysisResult, selectedHourOffset]);
 
   if (!analysisResult) {
     return (
@@ -44,7 +69,7 @@ export default function RouteAnalysisPage() {
     );
   }
 
-  const { recommendation, routes, trip_inputs } = analysisResult;
+  const { recommendation, trip_inputs } = analysisResult;
 
   return (
     <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
@@ -82,11 +107,14 @@ export default function RouteAnalysisPage() {
           </div>
         </div>
 
-        {/* Interactive Leaflet Map */}
+        {/* 0-48 Hour Forecast Slider */}
+        <ForecastSlider />
+
+        {/* Interactive Leaflet Map with Dynamic Route Data */}
         <div>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Corridor Map &amp; Checkpoints
+              Corridor Map &amp; Checkpoints {selectedHourOffset > 0 ? `(Forecast: +${selectedHourOffset}h)` : '(Baseline: Estimated Arrival Times)'}
             </h3>
             <span className="text-xs text-slate-500">
               Click any route to highlight • Click markers to view weather &amp; risk
@@ -94,7 +122,7 @@ export default function RouteAnalysisPage() {
           </div>
 
           <RouteMap
-            routes={routes}
+            routes={dynamicRoutes}
             selectedRouteId={selectedRouteId}
             onSelectRoute={(id) => setSelectedRouteId(id)}
             loadWeightLbs={trip_inputs.load_weight_lbs}
@@ -104,11 +132,11 @@ export default function RouteAnalysisPage() {
         {/* Alternative Route Cards */}
         <div>
           <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
-            Alternative Route Options ({routes.length})
+            Alternative Route Options ({dynamicRoutes.length})
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {routes.map((r) => {
+            {dynamicRoutes.map((r) => {
               const isSelected = r.route_id === selectedRouteId;
               const isRec = r.is_recommended;
               const sum = r.risk_summary;
