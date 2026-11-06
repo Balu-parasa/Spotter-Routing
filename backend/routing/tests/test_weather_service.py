@@ -123,3 +123,4 @@ class WeatherServiceUnitTests(TestCase):
         self.assertFalse(w['available'])
         self.assertIn("Unable to connect", w['reason'])
         self.assertIsNone(w['wind_speed_mph'])
+

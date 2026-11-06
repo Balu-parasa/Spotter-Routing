@@ -247,3 +247,4 @@ def get_48h_forecast_matrix(checkpoints: List[Dict]) -> Dict:
         "time_series": time_series,
         "matrix": matrix
     }
+
