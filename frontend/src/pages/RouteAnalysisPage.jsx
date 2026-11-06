@@ -1,8 +1,20 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import RouteMap from '../components/map/RouteMap';
 import { useTrip } from '../context/TripContext';
-import { Route, Navigation, ShieldCheck, AlertTriangle } from 'lucide-react';
+import {
+  Route,
+  Navigation,
+  ShieldCheck,
+  AlertTriangle,
+  Clock,
+  TrendingDown,
+  TrendingUp,
+  CheckCircle2,
+  ChevronRight,
+  ShieldAlert
+} from 'lucide-react';
 
 export default function RouteAnalysisPage() {
   const navigate = useNavigate();
@@ -32,13 +44,13 @@ export default function RouteAnalysisPage() {
     );
   }
 
-  const { recommendation, routes } = analysisResult;
+  const { recommendation, routes, trip_inputs } = analysisResult;
 
   return (
     <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
       <Header
         title="Route Analysis &amp; Comparison"
-        subtitle={`Comparing ${routes.length} alternative corridor(s) for ${analysisResult.trip_inputs.origin.name} → ${analysisResult.trip_inputs.destination.name}`}
+        subtitle={`Corridor analysis: ${trip_inputs.origin.name} → ${trip_inputs.destination.name} • ${Number(trip_inputs.load_weight_lbs).toLocaleString()} lbs load`}
       />
 
       <main className="flex-1 p-6 space-y-6 max-w-6xl w-full mx-auto">
@@ -54,13 +66,13 @@ export default function RouteAnalysisPage() {
             ) : (
               <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
             )}
-            <div>
-              <div className="flex items-center space-x-2">
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider">
-                  {recommendation.all_routes_unsafe ? 'Dispatch Warning' : 'Recommended Route Selection'}
+                  {recommendation.all_routes_unsafe ? 'Mandatory Dispatch Restriction' : 'Recommended Route'}
                 </span>
                 {!recommendation.all_routes_unsafe && (
-                  <span className="bg-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                  <span className="bg-emerald-200 text-emerald-900 text-[10px] font-bold px-2 py-0.5 rounded">
                     {recommendation.recommended_route_name}
                   </span>
                 )}
@@ -70,82 +82,151 @@ export default function RouteAnalysisPage() {
           </div>
         </div>
 
-        {/* Route Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {routes.map((r) => {
-            const isSelected = r.route_id === selectedRouteId;
-            const isRec = r.is_recommended;
-            return (
-              <div
-                key={r.route_id}
-                onClick={() => setSelectedRouteId(r.route_id)}
-                className={`cursor-pointer bg-white rounded-lg border p-4 transition shadow-xs ${
-                  isSelected
-                    ? 'border-blue-600 ring-2 ring-blue-500/20'
-                    : 'border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-slate-900 text-sm">{r.name}</span>
-                  {isRec && (
-                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">
-                      Safest Choice
-                    </span>
-                  )}
-                  {!r.risk_summary.is_safe && (
-                    <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">
-                      Unsafe
-                    </span>
-                  )}
-                </div>
+        {/* Interactive Leaflet Map */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Corridor Map &amp; Checkpoints
+            </h3>
+            <span className="text-xs text-slate-500">
+              Click any route to highlight • Click markers to view weather &amp; risk
+            </span>
+          </div>
 
-                <div className="space-y-1 text-xs text-slate-600">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Total Distance:</span>
-                    <span className="font-semibold text-slate-800">{r.distance_miles} mi</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Est. Travel Time:</span>
-                    <span className="font-semibold text-slate-800">{r.duration_formatted}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Severe Miles:</span>
-                    <span className={`font-semibold ${r.risk_summary.severe_risk_miles > 0 ? 'text-rose-600' : 'text-slate-800'}`}>
-                      {r.risk_summary.severe_risk_miles} mi
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">High Risk Miles:</span>
-                    <span className={`font-semibold ${r.risk_summary.high_risk_miles > 0 ? 'text-amber-600' : 'text-slate-800'}`}>
-                      {r.risk_summary.high_risk_miles} mi
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Average Risk Score:</span>
-                    <span className="font-semibold text-slate-800">{r.risk_summary.average_risk} / 4.0</span>
-                  </div>
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">{r.checkpoints_count} checkpoints</span>
-                  <span className="text-blue-600 font-semibold">{isSelected ? 'Active View' : 'Select'}</span>
-                </div>
-              </div>
-            );
-          })}
+          <RouteMap
+            routes={routes}
+            selectedRouteId={selectedRouteId}
+            onSelectRoute={(id) => setSelectedRouteId(id)}
+            loadWeightLbs={trip_inputs.load_weight_lbs}
+          />
         </div>
 
-        {/* Phase 10 Interactive Map Placeholder notice */}
-        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs text-center">
-          <div className="py-6">
-            <Route className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-            <h4 className="font-bold text-slate-900 text-sm">Interactive Route Map Container</h4>
-            <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-              Active route geometry loaded with {selectedRoute?.checkpoints_count || 0} sampled checkpoints.
-              Full Leaflet map rendering with risk polylines and popups will be connected in Phase 10.
-            </p>
+        {/* Alternative Route Cards */}
+        <div>
+          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
+            Alternative Route Options ({routes.length})
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {routes.map((r) => {
+              const isSelected = r.route_id === selectedRouteId;
+              const isRec = r.is_recommended;
+              const sum = r.risk_summary;
+
+              return (
+                <div
+                  key={r.route_id}
+                  onClick={() => setSelectedRouteId(r.route_id)}
+                  className={`cursor-pointer bg-white rounded-lg border p-4 transition shadow-xs flex flex-col justify-between ${
+                    isSelected
+                      ? 'border-blue-600 ring-2 ring-blue-500/20 shadow-sm'
+                      : 'border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-bold text-slate-900 text-sm">{r.name}</span>
+                      {isRec && (
+                        <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                          Recommended
+                        </span>
+                      )}
+                      {!sum.is_safe && (
+                        <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                          No Travel
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5 text-xs text-slate-600 mb-3">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Distance:</span>
+                        <span className="font-semibold text-slate-800">{r.distance_miles} mi</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Duration:</span>
+                        <span className="font-semibold text-slate-800">{r.duration_formatted}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Severe Miles:</span>
+                        <span className={`font-semibold ${sum.severe_risk_miles > 0 ? 'text-rose-600' : 'text-slate-800'}`}>
+                          {sum.severe_risk_miles} mi
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">High Risk Miles:</span>
+                        <span className={`font-semibold ${sum.high_risk_miles > 0 ? 'text-amber-600' : 'text-slate-800'}`}>
+                          {sum.high_risk_miles} mi
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Average Risk:</span>
+                        <span className="font-semibold text-slate-800">{sum.average_risk} / 4.0</span>
+                      </div>
+                    </div>
+
+                    {/* Proportional Risk Bar */}
+                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden flex mb-2">
+                      <div style={{ width: `${sum.risk_breakdown_percentages.low}%` }} className="bg-emerald-500 h-full" title={`Low: ${sum.low_risk_miles} mi`} />
+                      <div style={{ width: `${sum.risk_breakdown_percentages.moderate}%` }} className="bg-amber-400 h-full" title={`Moderate: ${sum.moderate_risk_miles} mi`} />
+                      <div style={{ width: `${sum.risk_breakdown_percentages.high}%` }} className="bg-orange-500 h-full" title={`High: ${sum.high_risk_miles} mi`} />
+                      <div style={{ width: `${sum.risk_breakdown_percentages.severe}%` }} className="bg-rose-500 h-full" title={`Severe: ${sum.severe_risk_miles} mi`} />
+                      <div style={{ width: `${sum.risk_breakdown_percentages.no_travel}%` }} className="bg-rose-950 h-full" title={`No Travel: ${sum.no_travel_miles} mi`} />
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">{r.checkpoints_count} checkpoints</span>
+                    <span className={`font-semibold ${isSelected ? 'text-blue-600' : 'text-slate-500'}`}>
+                      {isSelected ? '● Active Selection' : 'Click to View'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
+
+        {/* Detailed Lexicographical Comparison Table */}
+        {recommendation.comparisons && recommendation.comparisons.length > 0 && (
+          <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs">
+            <h3 className="font-bold text-slate-900 text-sm mb-3">
+              Lexicographical Comparison vs Recommended Route
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700 divide-y divide-slate-100">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase">
+                  <tr>
+                    <th className="px-3 py-2">Alternative</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2">Severe Exposure Delta</th>
+                    <th className="px-3 py-2">High Exposure Delta</th>
+                    <th className="px-3 py-2">Average Risk Delta</th>
+                    <th className="px-3 py-2">Travel Time Delta</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {recommendation.comparisons.map((c, i) => (
+                    <tr key={i} className="hover:bg-slate-50/50">
+                      <td className="px-3 py-2.5 font-semibold text-slate-900">{c.name}</td>
+                      <td className="px-3 py-2.5">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                          c.is_safe ? 'bg-slate-100 text-slate-700' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {c.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 font-mono">{c.severe_miles_difference}</td>
+                      <td className="px-3 py-2.5 font-mono">{c.high_miles_difference}</td>
+                      <td className="px-3 py-2.5 font-mono">{c.average_risk_difference}</td>
+                      <td className="px-3 py-2.5 font-mono">{c.time_difference}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
