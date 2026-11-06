@@ -159,3 +159,4 @@ class GeocodeAutocompleteAPITests(TestCase):
         data = response.json()
         self.assertEqual(len(data), 1)
         self.assertEqual(data[0]["name"], "Chicago")
+

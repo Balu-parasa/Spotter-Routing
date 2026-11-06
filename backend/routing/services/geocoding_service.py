@@ -154,3 +154,4 @@ def _query_nominatim(query: str, limit: int = 5) -> list:
             continue
 
     return locations
+

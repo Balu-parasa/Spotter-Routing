@@ -97,3 +97,4 @@ class TripPlannerRequestSerializer(serializers.Serializer):
             })
 
         return attrs
+
