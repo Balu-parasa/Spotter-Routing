@@ -202,3 +202,4 @@ class AnalyzeRoutesAPITests(TestCase):
         self.assertTrue(r1["risk_summary"]["is_safe"])
         self.assertIn("checkpoints", r1)
         self.assertGreater(len(r1["checkpoints"]), 0)
+

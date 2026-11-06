@@ -231,3 +231,4 @@ def recommend_best_route(analyzed_routes: List[Dict]) -> Dict:
         "recommendation_reason": full_reason,
         "comparisons": comparisons
     }
+
