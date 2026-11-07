@@ -80,3 +80,4 @@ class PersistenceUnitTests(TestCase):
         url = reverse('trip-detail', kwargs={'pk': 999999})
         response = client.get(url)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
