@@ -38,9 +38,10 @@ export default function RouteMap({ routes, selectedRouteId, onSelectRoute, loadW
   }
 
   const selectedRoute = routes.find((r) => r.route_id === selectedRouteId) || routes[0];
-  const originCoord = selectedRoute.coordinates[0];
-  const destCoord = selectedRoute.coordinates[selectedRoute.coordinates.length - 1];
-  const checkpoints = selectedRoute.checkpoints || [];
+  const coords = selectedRoute?.coordinates || [];
+  const originCoord = coords.length > 0 ? coords[0] : null;
+  const destCoord = coords.length > 0 ? coords[coords.length - 1] : null;
+  const checkpoints = selectedRoute?.checkpoints || [];
 
   return (
     <div className="relative rounded-lg overflow-hidden border border-slate-200 shadow-xs bg-white">

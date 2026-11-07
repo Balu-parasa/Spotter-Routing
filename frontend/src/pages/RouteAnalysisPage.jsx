@@ -31,12 +31,14 @@ export default function RouteAnalysisPage() {
   // Compute dynamic checkpoints for the selected route at current forecast slider hour
   const dynamicRoutes = useMemo(() => {
     if (!analysisResult?.routes) return [];
+    const loadWeight = analysisResult?.trip_inputs?.load_weight_lbs ?? 35000;
+    const forecastMatrix = analysisResult?.corridor_forecast_matrix;
     return analysisResult.routes.map((r) => {
       const dynCheckpoints = getDynamicCheckpointsForHour(
         r.checkpoints,
-        analysisResult.corridor_forecast_matrix,
+        forecastMatrix,
         selectedHourOffset,
-        analysisResult.trip_inputs.load_weight_lbs
+        loadWeight
       );
       return {
         ...r,
@@ -69,24 +71,28 @@ export default function RouteAnalysisPage() {
     );
   }
 
-  const { recommendation, trip_inputs, routing_metadata } = analysisResult;
+  const { recommendation = {}, trip_inputs = {}, routing_metadata = {} } = analysisResult;
+  const routes = dynamicRoutes;
+  const originName = trip_inputs?.origin?.name || trip_inputs?.origin?.label || 'Origin';
+  const destName = trip_inputs?.destination?.name || trip_inputs?.destination?.label || 'Destination';
+  const loadWeightFormatted = Number(trip_inputs?.load_weight_lbs ?? 35000).toLocaleString();
 
   return (
     <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
       <Header
-        title="Route Analysis &amp; Comparison"
-        subtitle={`Corridor analysis: ${trip_inputs.origin.name} → ${trip_inputs.destination.name} • ${Number(trip_inputs.load_weight_lbs).toLocaleString()} lbs load`}
+        title="Route Analysis & Comparison"
+        subtitle={`Corridor analysis: ${originName} → ${destName} • ${loadWeightFormatted} lbs load`}
       />
 
       <main className="flex-1 p-6 space-y-6 max-w-6xl w-full mx-auto">
         {/* Recommendation Banner */}
         <div className={`p-4 rounded-lg border shadow-xs ${
-          recommendation.all_routes_unsafe
+          recommendation?.all_routes_unsafe
             ? 'bg-rose-50 border-rose-200 text-rose-900'
             : 'bg-emerald-50 border-emerald-200 text-emerald-950'
         }`}>
           <div className="flex items-start space-x-3">
-            {recommendation.all_routes_unsafe ? (
+            {recommendation?.all_routes_unsafe ? (
               <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
             ) : (
               <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -94,15 +100,15 @@ export default function RouteAnalysisPage() {
             <div className="flex-1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider">
-                  {recommendation.all_routes_unsafe ? 'Mandatory Dispatch Restriction' : 'Recommended Route'}
+                  {recommendation?.all_routes_unsafe ? 'Mandatory Dispatch Restriction' : 'Recommended Route'}
                 </span>
-                {!recommendation.all_routes_unsafe && (
+                {!recommendation?.all_routes_unsafe && recommendation?.recommended_route_name && (
                   <span className="bg-emerald-200 text-emerald-900 text-[10px] font-bold px-2 py-0.5 rounded">
                     {recommendation.recommended_route_name}
                   </span>
                 )}
               </div>
-              <p className="text-xs mt-1 leading-relaxed">{recommendation.recommendation_reason}</p>
+              <p className="text-xs mt-1 leading-relaxed">{recommendation?.recommendation_reason || 'Route evaluation complete.'}</p>
             </div>
           </div>
         </div>
@@ -154,7 +160,14 @@ export default function RouteAnalysisPage() {
             {dynamicRoutes.map((r) => {
               const isSelected = r.route_id === selectedRouteId;
               const isRec = r.is_recommended;
-              const sum = r.risk_summary;
+              const sum = r.risk_summary || {};
+              const breakdown = sum.risk_breakdown_percentages || {
+                low: 100,
+                moderate: 0,
+                high: 0,
+                severe: 0,
+                no_travel: 0,
+              };
 
               return (
                 <div
@@ -174,7 +187,7 @@ export default function RouteAnalysisPage() {
                           Recommended
                         </span>
                       )}
-                      {!sum.is_safe && (
+                      {sum.is_safe === false && (
                         <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">
                           No Travel
                         </span>
@@ -192,29 +205,29 @@ export default function RouteAnalysisPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-400">Severe Miles:</span>
-                        <span className={`font-semibold ${sum.severe_risk_miles > 0 ? 'text-rose-600' : 'text-slate-800'}`}>
-                          {sum.severe_risk_miles} mi
+                        <span className={`font-semibold ${(sum.severe_risk_miles || 0) > 0 ? 'text-rose-600' : 'text-slate-800'}`}>
+                          {sum.severe_risk_miles ?? 0} mi
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-400">High Risk Miles:</span>
-                        <span className={`font-semibold ${sum.high_risk_miles > 0 ? 'text-amber-600' : 'text-slate-800'}`}>
-                          {sum.high_risk_miles} mi
+                        <span className={`font-semibold ${(sum.high_risk_miles || 0) > 0 ? 'text-amber-600' : 'text-slate-800'}`}>
+                          {sum.high_risk_miles ?? 0} mi
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-400">Average Risk:</span>
-                        <span className="font-semibold text-slate-800">{sum.average_risk} / 4.0</span>
+                        <span className="font-semibold text-slate-800">{sum.average_risk ?? '1.0'} / 4.0</span>
                       </div>
                     </div>
 
                     {/* Proportional Risk Bar */}
                     <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden flex mb-2">
-                      <div style={{ width: `${sum.risk_breakdown_percentages.low}%` }} className="bg-emerald-500 h-full" title={`Low: ${sum.low_risk_miles} mi`} />
-                      <div style={{ width: `${sum.risk_breakdown_percentages.moderate}%` }} className="bg-amber-400 h-full" title={`Moderate: ${sum.moderate_risk_miles} mi`} />
-                      <div style={{ width: `${sum.risk_breakdown_percentages.high}%` }} className="bg-orange-500 h-full" title={`High: ${sum.high_risk_miles} mi`} />
-                      <div style={{ width: `${sum.risk_breakdown_percentages.severe}%` }} className="bg-rose-500 h-full" title={`Severe: ${sum.severe_risk_miles} mi`} />
-                      <div style={{ width: `${sum.risk_breakdown_percentages.no_travel}%` }} className="bg-rose-950 h-full" title={`No Travel: ${sum.no_travel_miles} mi`} />
+                      <div style={{ width: `${breakdown.low ?? 0}%` }} className="bg-emerald-500 h-full" title={`Low: ${sum.low_risk_miles ?? 0} mi`} />
+                      <div style={{ width: `${breakdown.moderate ?? 0}%` }} className="bg-amber-400 h-full" title={`Moderate: ${sum.moderate_risk_miles ?? 0} mi`} />
+                      <div style={{ width: `${breakdown.high ?? 0}%` }} className="bg-orange-500 h-full" title={`High: ${sum.high_risk_miles ?? 0} mi`} />
+                      <div style={{ width: `${breakdown.severe ?? 0}%` }} className="bg-rose-500 h-full" title={`Severe: ${sum.severe_risk_miles ?? 0} mi`} />
+                      <div style={{ width: `${breakdown.no_travel ?? 0}%` }} className="bg-rose-950 h-full" title={`No Travel: ${sum.no_travel_miles ?? 0} mi`} />
                     </div>
                   </div>
 
