@@ -74,12 +74,12 @@ export default function Sidebar() {
         })}
       </div>
 
-      {/* Assessment Spec Badge Card */}
+      {/* Safety System Badge Card */}
       <div className="p-3 border-t border-slate-100">
         <div className="bg-slate-50 border border-slate-200/80 rounded-md p-3">
           <div className="flex items-center space-x-2 text-slate-700">
             <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-            <span className="text-xs font-semibold">Assessment Compliant</span>
+            <span className="text-xs font-semibold">Safety Engine Active</span>
           </div>
           <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
             Lexicographical route ranking with OpenRouteService &amp; Open-Meteo real hourly APIs.

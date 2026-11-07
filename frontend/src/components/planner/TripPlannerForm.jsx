@@ -152,7 +152,7 @@ export default function TripPlannerForm({ onComplete }) {
         <div className="flex items-center space-x-1.5 mb-2">
           <Sparkles className="w-3.5 h-3.5 text-blue-600" />
           <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-            Quick Route Presets (For Assessment Demo)
+            Quick Route Presets
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -326,11 +326,11 @@ export default function TripPlannerForm({ onComplete }) {
             ))}
           </div>
 
-          {/* Assessment Weight Notice */}
+          {/* Freight Weight Notice */}
           <div className="mt-2.5 flex items-start space-x-2 text-[11px] text-slate-500 bg-amber-50/50 border border-amber-200/60 rounded p-2">
             <ShieldAlert className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" />
             <span>
-              <strong>Assessment Load Rule Awareness:</strong> Loads &gt; 30,000 lbs trigger mandatory No Travel in 45–54 mph winds. Loads &gt; 40,000 lbs escalate 35–44 mph winds to Severe risk.
+              <strong>Truck Weight Safety Notice:</strong> Loads &gt; 30,000 lbs trigger mandatory No Travel in 45–54 mph winds. Loads &gt; 40,000 lbs escalate 35–44 mph winds to Severe risk.
             </span>
           </div>
         </div>

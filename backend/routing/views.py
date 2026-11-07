@@ -164,7 +164,7 @@ class AnalyzeRoutesView(APIView):
             # Step C: Retrieve Open-Meteo Weather
             checkpoints = attach_weather_to_checkpoints(checkpoints)
 
-            # Step D: Apply Assessment Weather Risk & Load Weight Rules
+            # Step D: Apply Corridor Weather Risk & Load Weight Rules
             checkpoints = evaluate_checkpoints_risk(checkpoints, load_weight_lbs=load_weight_lbs)
 
             # Step E: Aggregate Route Risk Statistics

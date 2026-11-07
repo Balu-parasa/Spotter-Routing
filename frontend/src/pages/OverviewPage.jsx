@@ -23,7 +23,7 @@ export default function OverviewPage() {
     <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
       <Header
         title="Fleet Overview"
-        subtitle="Weather-aware freight safety routing and corridor risk assessment"
+        subtitle="Weather-aware freight safety routing and corridor risk analysis"
       />
 
       <main className="flex-1 p-6 md:p-8 space-y-6 max-w-6xl w-full mx-auto">
@@ -31,7 +31,7 @@ export default function OverviewPage() {
         <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-[11px] font-semibold text-blue-700 uppercase tracking-wider bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
-              Spotter Assessment System
+              Spotter Freight Platform
             </span>
             <h2 className="text-xl font-bold text-slate-900 mt-2">
               Ready to analyze alternative heavy vehicle routes?

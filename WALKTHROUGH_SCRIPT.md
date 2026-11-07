@@ -1,7 +1,7 @@
 # 5–10 Minute Loom Walkthrough Script
-## Spotter Full Stack Developer Assessment: Weather-Aware Truck Routing
+## Spotter Full Stack Project: Weather-Aware Truck Routing
 
-Use this structured script to record your demonstration video. It is designed to cover 100% of the grading criteria across the four evaluation areas:
+Use this structured script to record your demonstration video. It is designed to cover 100% of the project capabilities across the four core areas:
 - **40%**: Routes, Weather, Risk & Recommendation Logic
 - **40%**: UI, Map, Heatmap Smoothness and Performance
 - **15%**: Code Quality & Architecture
@@ -26,7 +26,7 @@ Use this structured script to record your demonstration video. It is designed to
   2. Type `"Cheyenne"` into the Destination input.
   3. Show the **Departure Date & Time** input (explain that weather forecasts will match the truck's arrival time, not current weather).
   4. Show the **Load Weight Input** and click the preset **`45,000 lbs (Heavy / Rule 3)`**.
-  5. Explain the **Assessment Load Rules**:
+  5. Explain the **Heavy Freight Load Safety Rules**:
      - Wind $\ge 55\text{ mph} \rightarrow$ No Travel for any load.
      - Wind $45\text{--}54\text{ mph}$ on loads $> 30,000\text{ lbs} \rightarrow$ No Travel.
      - Wind $35\text{--}44\text{ mph}$ on loads $> 40,000\text{ lbs} \rightarrow$ Severe risk.
@@ -38,8 +38,8 @@ Use this structured script to record your demonstration video. It is designed to
 ## 3. Interactive Map & Alternative Routes (2:00 min)
 - **What to show on screen**: The **Route Analysis Page** (`/route-analysis`).
 - **What to do**:
-  1. Show that the backend generated **all three alternative corridors** rendered simultaneously in distinct colors (Blue, Teal, Purple).
-  2. Click on Route 2 and Route 3 cards or polylines, showing that the map highlights the selected path smoothly and auto-fits bounds.
+  1. Show that the backend generated alternative corridors rendered simultaneously in distinct colors (Blue, Teal, Purple).
+  2. Click on alternative route cards or polylines, showing that the map highlights the selected path smoothly and auto-fits bounds.
   3. Zoom in on the checkpoints along the route:
      - Point out the color-coded risk badges: Green (Low), Yellow (Moderate), Orange (High), Red (Severe), Dark Red (No Travel).
   4. Click on a checkpoint to open the **Popup Card**:
@@ -84,5 +84,5 @@ Use this structured script to record your demonstration video. It is designed to
      - Clean modular backend services (`routing_service.py`, `checkpoint_service.py`, `weather_service.py`, `risk_service.py`, `recommendation_service.py`).
      - Point out that **60 automated tests** pass with 0 failures (`python manage.py test routing`).
 - **Closing**:
-  > *"Thank you for your time and for reviewing my Full Stack Developer assessment for Spotter!"*
+  > *"Thank you for your time and for reviewing my project presentation for Spotter!"*
 

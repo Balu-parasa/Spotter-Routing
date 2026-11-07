@@ -50,7 +50,7 @@ export default function RouteAnalysisPage() {
   if (!analysisResult) {
     return (
       <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
-        <Header title="Route Analysis" subtitle="Alternative corridor comparison and risk assessment" />
+        <Header title="Route Analysis" subtitle="Alternative corridor comparison and risk analysis" />
         <main className="flex-1 p-8 flex flex-col items-center justify-center text-center">
           <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
             <Route className="w-6 h-6" />

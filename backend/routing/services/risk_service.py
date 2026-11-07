@@ -1,6 +1,6 @@
 """
 Weather Risk & Load-Weight Calculation Engine.
-Implements the exact Spotter assessment classification thresholds for wind, rain, and snow,
+Implements freight safety classification thresholds for wind, rain, and snow,
 applies heavy vehicle load-weight escalation rules, computes both raw and load-adjusted risks,
 and produces transparent explanations and numeric risk scores.
 """
@@ -23,7 +23,7 @@ SEVERITY_RANK = {
     RISK_NO_TRAVEL: 5
 }
 
-# Standard Numeric Risk Scale (Assessment requirement: Low=1, Moderate=2, High=3, Severe=4)
+# Standard Numeric Risk Scale (Low=1, Moderate=2, High=3, Severe=4)
 # No Travel is maintained as a hard restriction flag (is_no_travel=True)
 NUMERIC_RISK_SCALE = {
     RISK_LOW: 1,
@@ -44,7 +44,7 @@ RISK_COLORS = {
 
 def classify_wind(wind_mph: Optional[float]) -> Tuple[str, str]:
     """
-    Classify wind speed risk according to assessment thresholds:
+    Classify wind speed risk according to safety thresholds:
     - Low: Below 25 mph
     - Moderate: 25–34 mph
     - High: 35–44 mph

@@ -105,7 +105,7 @@ def _query_ors_pelias(query: str, api_key: str, limit: int = 5) -> list:
 def _query_nominatim(query: str, limit: int = 5) -> list:
     """Query OpenStreetMap Nominatim search as reliable free fallback."""
     headers = {
-        "User-Agent": "Spotter-Truck-Routing/1.0 (Assessment Evaluation)"
+        "User-Agent": "Spotter-Truck-Routing/1.0 (Student Project)"
     }
     params = {
         "q": query,

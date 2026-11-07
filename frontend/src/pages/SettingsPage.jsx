@@ -104,7 +104,7 @@ export default function SettingsPage() {
 
         {/* Units & Thresholds Reference Card */}
         <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs text-xs">
-          <h3 className="font-bold text-slate-900 text-sm mb-3">Assessment Risk Thresholds Reference</h3>
+          <h3 className="font-bold text-slate-900 text-sm mb-3">Freight Weather Risk Thresholds Reference</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-600">
             <div className="p-3 bg-slate-50 rounded border border-slate-200">
               <span className="font-semibold text-slate-900 block mb-1">Wind (mph)</span>

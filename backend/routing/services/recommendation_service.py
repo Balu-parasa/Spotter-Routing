@@ -1,8 +1,7 @@
 """
 Route Risk Analysis & Lexicographic Recommendation Engine.
 Calculates route-level hazard exposure (low, moderate, high, severe, and no-travel miles),
-distance-weighted average risk, and evaluates alternative routes using the exact assessment
-lexicographic priority order:
+distance-weighted average risk, and evaluates alternative routes using the lexicographic priority order:
 1. Fewest Severe miles
 2. Fewest High miles
 3. Lowest average risk
