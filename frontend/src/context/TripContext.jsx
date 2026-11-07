@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import apiClient from '../api/client';
+import apiClient, { fetchTripHistory, fetchTripDetail } from '../api/client';
 
 const TripContext = createContext(null);
 
@@ -9,23 +9,30 @@ export function TripProvider({ children }) {
   const [selectedHourOffset, setSelectedHourOffset] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [tripHistory, setTripHistory] = useState(() => {
-    try {
-      const saved = localStorage.getItem('spotter_trip_history');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [tripHistory, setTripHistory] = useState([]);
 
-  // Save history to localStorage
-  useEffect(() => {
+  // Load saved trip history from Django backend upon mount
+  const refreshHistory = async () => {
     try {
-      localStorage.setItem('spotter_trip_history', JSON.stringify(tripHistory));
-    } catch (e) {
-      console.error('Failed to save trip history', e);
+      const records = await fetchTripHistory();
+      if (Array.isArray(records) && records.length > 0) {
+        setTripHistory(records);
+      } else {
+        // Fallback to local storage if database history is empty
+        const saved = localStorage.getItem('spotter_trip_history');
+        if (saved) setTripHistory(JSON.parse(saved));
+      }
+    } catch {
+      const saved = localStorage.getItem('spotter_trip_history');
+      if (saved) {
+        try { setTripHistory(JSON.parse(saved)); } catch {}
+      }
     }
-  }, [tripHistory]);
+  };
+
+  useEffect(() => {
+    refreshHistory();
+  }, []);
 
   const runTripAnalysis = async (tripInput) => {
     setLoading(true);
@@ -35,26 +42,13 @@ export function TripProvider({ children }) {
       const data = response.data;
       setAnalysisResult(data);
 
-      // Set initial selected route: recommended route if safe, else first route
       const initialRouteId = data.recommendation?.recommended_route_id || data.routes[0]?.route_id || null;
       setSelectedRouteId(initialRouteId);
       setSelectedHourOffset(0);
 
-      // Save to recent history
-      const historyItem = {
-        id: `trip_${Date.now()}`,
-        created_at: new Date().toISOString(),
-        origin: tripInput.origin.label || tripInput.origin.name,
-        destination: tripInput.destination.label || tripInput.destination.name,
-        load_weight_lbs: tripInput.load_weight_lbs,
-        interval_miles: tripInput.checkpoint_interval,
-        recommended_route_name: data.recommendation?.recommended_route_name || 'No Safe Route',
-        all_routes_unsafe: data.recommendation?.all_routes_unsafe,
-        routes_count: data.routes.length,
-        analysis_data: data
-      };
+      // Refresh database history
+      refreshHistory();
 
-      setTripHistory((prev) => [historyItem, ...prev.slice(0, 19)]); // Keep last 20 trips
       return data;
     } catch (err) {
       const msg = err.response?.data?.error || err.message || 'Trip analysis failed.';
@@ -65,12 +59,25 @@ export function TripProvider({ children }) {
     }
   };
 
-  const loadPastTrip = (historyItem) => {
-    if (historyItem.analysis_data) {
-      setAnalysisResult(historyItem.analysis_data);
-      const initialRouteId = historyItem.analysis_data.recommendation?.recommended_route_id || historyItem.analysis_data.routes[0]?.route_id;
-      setSelectedRouteId(initialRouteId);
-      setSelectedHourOffset(0);
+  const loadPastTrip = async (historyItem) => {
+    setLoading(true);
+    try {
+      if (historyItem.id && typeof historyItem.id === 'number') {
+        const fullData = await fetchTripDetail(historyItem.id);
+        setAnalysisResult(fullData);
+        const initialRouteId = fullData.recommendation?.recommended_route_id || fullData.routes?.[0]?.route_id;
+        setSelectedRouteId(initialRouteId);
+        setSelectedHourOffset(0);
+      } else if (historyItem.analysis_data) {
+        setAnalysisResult(historyItem.analysis_data);
+        const initialRouteId = historyItem.analysis_data.recommendation?.recommended_route_id || historyItem.analysis_data.routes[0]?.route_id;
+        setSelectedRouteId(initialRouteId);
+        setSelectedHourOffset(0);
+      }
+    } catch (e) {
+      console.error('Failed to reopen past trip', e);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -89,6 +96,7 @@ export function TripProvider({ children }) {
         error,
         setError,
         tripHistory,
+        refreshHistory,
         runTripAnalysis,
         loadPastTrip,
       }}

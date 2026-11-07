@@ -3,7 +3,9 @@ from .views import (
     HealthCheckView,
     RoutePreviewView,
     GeocodeAutocompleteView,
-    AnalyzeRoutesView
+    AnalyzeRoutesView,
+    TripHistoryListView,
+    TripDetailView
 )
 
 urlpatterns = [
@@ -11,4 +13,6 @@ urlpatterns = [
     path('routes/geocode/autocomplete/', GeocodeAutocompleteView.as_view(), name='geocode-autocomplete'),
     path('routes/preview/', RoutePreviewView.as_view(), name='route-preview'),
     path('routes/analyze/', AnalyzeRoutesView.as_view(), name='route-analyze'),
+    path('routes/history/', TripHistoryListView.as_view(), name='trip-history-list'),
+    path('routes/<int:pk>/', TripDetailView.as_view(), name='trip-detail'),
 ]
