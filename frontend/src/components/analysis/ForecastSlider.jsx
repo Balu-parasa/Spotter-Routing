@@ -173,12 +173,12 @@ export default function ForecastSlider() {
         </div>
       </div>
 
-      <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-500 gap-2">
         <span>
-          Moving slider updates checkpoint risks, map polylines, and heatmap intensities based on actual Open-Meteo hourly data.
+          💡 <strong>What is the 48h timeline?</strong> Even if your trip takes only 30 minutes, this slider lets you simulate future departure times (up to 48 hours ahead) to identify the safest departure window when weather hazards occur.
         </span>
-        <span className="font-mono text-slate-400">
-          Step {selectedHourOffset} / {maxHours}
+        <span className="font-mono text-slate-400 whitespace-nowrap">
+          Offset: +{selectedHourOffset}h / {maxHours}h
         </span>
       </div>
     </div>

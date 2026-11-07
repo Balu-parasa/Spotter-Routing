@@ -119,10 +119,10 @@ export default function RouteAnalysisPage() {
             <Route className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold text-blue-950">
-                Route Availability Notice ({routes.length} of 3 alternative paths found):
+                Corridor Notice: {routes.length === 1 ? 'Single Viable Freight Route (1 Route Available)' : '2 Viable Freight Routes Available'}
               </span>
               <p className="mt-0.5 text-[11px] text-blue-800 leading-relaxed">
-                {routing_metadata?.notice || `OpenRouteService returned ${routes.length} viable heavy-vehicle route option(s) for this specific corridor. The local road network does not possess additional distinct parallel highways suitable for heavy freight without extreme detour. In accordance with assessment requirements, alternative routes are never artificially fabricated or duplicated.`}
+                {routing_metadata?.notice || `OpenRouteService returned ${routes.length} heavy-vehicle route option(s) for this specific corridor. The local road network does not possess additional distinct parallel highways suitable for heavy freight. In accordance with system guidelines, alternative routes are never artificially duplicated or faked.`}
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function RouteAnalysisPage() {
         <div>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Corridor Map &amp; Checkpoints {selectedHourOffset > 0 ? `(Forecast: +${selectedHourOffset}h)` : '(Baseline: Estimated Arrival Times)'}
+              Corridor Map &amp; Checkpoints {selectedHourOffset > 0 ? `(Forecast: +${selectedHourOffset}h Departure Offset)` : '(Baseline: Estimated Arrival Times)'}
             </h3>
             <span className="text-xs text-slate-500">
               Click any route to highlight • Click markers to view weather &amp; risk
@@ -153,10 +153,10 @@ export default function RouteAnalysisPage() {
         {/* Alternative Route Cards */}
         <div>
           <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
-            Alternative Route Options ({dynamicRoutes.length})
+            {dynamicRoutes.length === 1 ? 'Corridor Route Option (1 Available)' : `Alternative Route Options (${dynamicRoutes.length} Available)`}
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className={`grid grid-cols-1 ${dynamicRoutes.length === 1 ? 'max-w-md' : dynamicRoutes.length === 2 ? 'md:grid-cols-2 max-w-3xl' : 'md:grid-cols-3'} gap-4`}>
             {dynamicRoutes.map((r) => {
               const isSelected = r.route_id === selectedRouteId;
               const isRec = r.is_recommended;

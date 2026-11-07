@@ -178,8 +178,17 @@ def parse_ors_geojson_response(geojson_data: dict, profile_used: str = DEFAULT_P
             status_code=404
         )
 
+    # Strictly limit to top alternatives (at most target_alternatives, e.g. 3)
+    # If 1 route returned -> keep 1. If 2 -> keep 2. If 3 -> keep 3. If >3 -> keep best 3.
+    features = features[:target_alternatives]
+
     routes = []
-    route_labels = ["Route 1 (Primary)", "Route 2 (Alternative A)", "Route 3 (Alternative B)"]
+    if len(features) == 1:
+        route_labels = ["Route 1 (Primary)"]
+    elif len(features) == 2:
+        route_labels = ["Route 1 (Primary)", "Route 2 (Alternative)"]
+    else:
+        route_labels = ["Route 1 (Primary)", "Route 2 (Alternative A)", "Route 3 (Alternative B)"]
 
     for idx, feature in enumerate(features):
         properties = feature.get('properties', {})
