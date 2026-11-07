@@ -202,3 +202,4 @@ Output:
   - `ALLOWED_HOSTS`: `.onrender.com`
   - `CORS_ALLOWED_ORIGINS`: Your Vercel frontend URL
   - `OPENROUTESERVICE_API_KEY`: Your ORS API key
+

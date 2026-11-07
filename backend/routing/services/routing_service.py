@@ -82,8 +82,8 @@ def generate_routes(start_coords: list, end_coords: list, profile: str = DEFAULT
         "coordinates": [start_lon_lat, end_lon_lat],
         "alternative_routes": {
             "target_count": target_alternatives,
-            "weight_factor": 1.4,
-            "share_factor": 0.6
+            "weight_factor": 1.8,
+            "share_factor": 0.85
         },
         "instructions": False,
         "units": "m"

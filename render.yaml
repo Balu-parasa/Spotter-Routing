@@ -19,3 +19,4 @@ services:
         value: "https://spotter-frontend.vercel.app,http://localhost:5173"
       - key: OPENROUTESERVICE_API_KEY
         sync: false
+

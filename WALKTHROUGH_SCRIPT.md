@@ -85,3 +85,4 @@ Use this structured script to record your demonstration video. It is designed to
      - Point out that **60 automated tests** pass with 0 failures (`python manage.py test routing`).
 - **Closing**:
   > *"Thank you for your time and for reviewing my Full Stack Developer assessment for Spotter!"*
+

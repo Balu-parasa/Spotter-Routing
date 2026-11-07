@@ -166,3 +166,4 @@ class LexicographicTieBreakingTests(TestCase):
         result = recommend_best_route(routes)
         self.assertEqual(result['recommended_route_id'], "route_B")
         self.assertFalse(result['all_routes_unsafe'])
+
