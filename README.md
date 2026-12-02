@@ -183,23 +183,4 @@ Output:
 
 ---
 
-## 7. Deployment Configuration
-
-### Frontend (Vercel)
-- Root Directory: `frontend`
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Environment Variables:
-  - `VITE_API_BASE_URL`: URL of your deployed Render backend (e.g. `https://spotter-backend.onrender.com/api`)
-
-### Backend (Render)
-- Environment: Python 3.11
-- Build Command: `pip install -r backend/requirements.txt && python backend/manage.py migrate && python backend/manage.py collectstatic --noinput`
-- Start Command: `cd backend && gunicorn config.wsgi:application`
-- Environment Variables:
-  - `DJANGO_SECRET_KEY`: Production secret key
-  - `DEBUG`: False
-  - `ALLOWED_HOSTS`: `.onrender.com`
-  - `CORS_ALLOWED_ORIGINS`: Your Vercel frontend URL
-  - `OPENROUTESERVICE_API_KEY`: Your ORS API key
 
